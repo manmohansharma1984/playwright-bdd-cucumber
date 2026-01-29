@@ -1,22 +1,19 @@
 /**
  * Login Page Object
- * SauceDemo login page with intent-based actions
+ * SauceDemo login page
  */
 
-import { Page, Locator } from 'playwright';
-import { BasePage } from './base-page';
-import { SelfHealingLocator } from '../healing/self-healing-locator';
-import { Logger } from '../utils/logger';
+import { Page } from '@playwright/test';import { BasePage } from './base-page';
 
 export class LoginPage extends BasePage {
   // Selectors - using data attributes where possible
-  private readonly usernameInput = '#non-existent-username-field';
+  private readonly usernameInput = '#user-name';
   private readonly passwordInput = '#password';
   private readonly loginButton = '#login-button';
   private readonly errorMessage = '[data-test="error"]';
 
-  constructor(page: Page, healingLocator: SelfHealingLocator, logger?: Logger) {
-    super(page, healingLocator, logger);
+  constructor(page: Page) {
+    super(page);
   }
 
   /**
@@ -27,58 +24,52 @@ export class LoginPage extends BasePage {
   }
 
   /**
-   * Intent: Login with credentials
+   * Login with credentials
    */
   async login(username: string, password: string): Promise<void> {
-    this.logger.info(`Logging in as: ${username}`);
     await this.enterUsername(username);
     await this.enterPassword(password);
     await this.clickLogin();
   }
 
   /**
-   * Intent: Enter username
+   * Enter username
    */
   async enterUsername(username: string): Promise<void> {
-    const locator = await this.getLocator(this.usernameInput, 'enter username');
-    await locator.fill(username);
+    await this.getLocator(this.usernameInput).fill(username);
   }
 
   /**
-   * Intent: Enter password
+   * Enter password
    */
   async enterPassword(password: string): Promise<void> {
-    const locator = await this.getLocator(this.passwordInput, 'enter password');
-    await locator.fill(password);
+    await this.getLocator(this.passwordInput).fill(password);
   }
 
   /**
-   * Intent: Click login button
+   * Click login button
    */
   async clickLogin(): Promise<void> {
-    const locator = await this.getLocator(this.loginButton, 'click login');
-    await locator.click();
+    await this.getLocator(this.loginButton).click();
   }
 
   /**
-   * Intent: Get error message if login fails
+   * Get error message if login fails
    */
   async getErrorMessage(): Promise<string> {
     try {
-      const locator = await this.getLocator(this.errorMessage, 'read error message');
-      return await locator.textContent() || '';
+      return (await this.getLocator(this.errorMessage).textContent()) || '';
     } catch {
       return '';
     }
   }
 
   /**
-   * Intent: Check if error message is displayed
+   * Check if error message is displayed
    */
   async hasErrorMessage(): Promise<boolean> {
     try {
-      const locator = await this.getLocator(this.errorMessage, 'check error message');
-      return await locator.isVisible();
+      return await this.getLocator(this.errorMessage).isVisible();
     } catch {
       return false;
     }

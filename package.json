@@ -1,57 +1,31 @@
 {
-  "name": "ai-powered-playwright-framework",
-  "version": "3.0.0",
-  "description": "Production-grade Playwright automation framework with AI/GenAI integration for SauceDemo",
+  "name": "playwright-pom-framework",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript test automation framework for SauceDemo using Page Object Model (POM)",
   "main": "index.js",
   "scripts": {
-    "test": "playwright test",
-    "test:headed": "playwright test --headed",
-    "test:debug": "playwright test --debug",
-    "test:ui": "playwright test --ui",
-    "test:codegen": "playwright codegen",
-    "test:generate": "ts-node ai/test-generator.ts",
-    "test:heal": "playwright test --grep @self-healing",
-    "test:parallel": "playwright test --workers=4",
-    "test:smoke": "playwright test --grep @smoke",
-    "test:regression": "playwright test --grep @regression",
-    "report": "playwright show-report",
-    "lint": "eslint . --ext .ts",
-    "format": "prettier --write \"**/*.{ts,json,md}\""
+    "test:bdd": "cucumber-js --config cucumber.config.js",
+    "test:bdd:headed": "HEADLESS=false cucumber-js --config cucumber.config.js",
+    "test:bdd:smoke": "cucumber-js --config cucumber.config.js --tags @smoke",
+    "test:bdd:login": "cucumber-js --config cucumber.config.js --tags @login",
+    "report:bdd": "node features/support/generate-report.js"
   },
   "keywords": [
     "test-automation",
-    "ai",
     "playwright",
-    "selenium",
-    "self-healing",
-    "llm",
-    "genai"
+    "typescript",
+    "pom"
   ],
   "author": "",
   "license": "MIT",
-  "dependencies": {
-    "@playwright/test": "^1.57.0",
-    "openai": "^4.20.0",
-    "@azure/openai": "^1.0.0",
-    "langchain": "^0.1.0",
-    "@langchain/openai": "^0.0.14",
-    "dotenv": "^16.3.1",
-    "faker": "^5.5.3",
-    "yaml": "^2.3.4",
-    "winston": "^3.11.0",
-    "axios": "^1.6.2",
-    "pixelmatch": "^5.3.0",
-    "pngjs": "^7.0.0"
-  },
   "devDependencies": {
+    "@cucumber/cucumber": "^12.6.0",
+    "@cucumber/pretty-formatter": "^2.4.1",
+    "@playwright/test": "^1.57.0",
+    "@types/cucumber": "^6.0.1",
     "@types/node": "^25.0.10",
-    "@types/faker": "^5.5.9",
-    "@typescript-eslint/eslint-plugin": "^6.13.0",
-    "@typescript-eslint/parser": "^6.13.0",
-    "eslint": "^8.54.0",
-    "prettier": "^3.1.0",
-    "playwright": "^1.57.0",
-    "typescript": "^5.9.3",
-    "ts-node": "^10.9.1"
+    "cucumber-html-reporter": "^7.2.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   }
 }

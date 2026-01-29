@@ -1,28 +1,24 @@
-# AI-Powered Playwright Automation Framework
+# Playwright POM Framework with BDD (TypeScript)
 
-**Production-grade Playwright automation framework with AI/GenAI integration for SauceDemo**
+A production-ready Playwright + TypeScript test automation framework for SauceDemo using:
+- **Page Object Model (POM)** for maintainable test code
+- **BDD (Cucumber)** for business-readable test scenarios
 
-## 🎯 Overview
-
-This framework demonstrates practical application of AI/GenAI concepts in QA automation:
-
-- ✅ **Self-Healing Locators**: AI-powered automatic selector recovery
-- ✅ **Prompt-Based Automation**: Externalized prompts for maintainability
-- ✅ **LLM Orchestration**: Vendor-agnostic AI integration (OpenAI, Azure, Vertex AI)
-- ✅ **AI Governance**: Enterprise-ready cost control and monitoring
-- ✅ **Clean Architecture**: Separation of concerns, intent-based actions
-
-## 🏗️ Architecture
+## 🏗️ Project Structure
 
 ```
-core/           # Playwright base setup & lifecycle
-pages/          # Page Object Model (intent-based)
-tests/          # Business-flow-focused tests
-ai/             # LLM client abstraction & orchestration
-healing/        # Self-healing locator mechanism
-utils/          # DOM capture, logging
-governance/     # AI usage control & monitoring
-docs/           # Comprehensive documentation
+├── pages/                    # Page Objects (POM)
+│   ├── base-page.ts
+│   ├── login-page.ts
+│   ├── products-page.ts
+│   └── cart-page.ts
+├── features/                 # BDD Feature files (Cucumber)
+│   ├── login.feature
+│   ├── login-data-driven.feature
+│   ├── products.feature
+│   ├── step-definitions/     # Step definitions
+│   └── support/              # Hooks and utilities
+└── cucumber.config.js
 ```
 
 ## 🚀 Quick Start
@@ -34,115 +30,83 @@ npm install
 npx playwright install
 ```
 
-### Run Tests
+## 🧪 Running Tests
+
+### BDD Tests (Cucumber)
 
 ```bash
-# Run all tests
-npm test
-
-# Run with UI mode
-npm run test:ui
-
-# Run in headed mode
-npm run test:headed
+npm run test:bdd           # Run all BDD scenarios
+npm run test:bdd:headed    # Run with browser visible
+npm run test:bdd:smoke     # Run only @smoke tagged scenarios
+npm run test:bdd:login     # Run only @login tagged scenarios
+npm run report:bdd         # Generate HTML report
 ```
 
-### Enable AI (Optional)
+## 🔄 CI/CD Pipeline (GitHub Actions)
 
-```bash
-# Enable AI features (uses mock client by default)
-AI_ENABLED=true npm test
-```
+This project includes a GitHub Actions workflow to automate testing and reporting on every push and pull request to the `main` branch. The pipeline will:
+
+1.  **Checkout code**.
+2.  **Set up Node.js**.
+3.  **Install dependencies** (`npm ci`).
+4.  **Install Playwright browsers** (`npx playwright install --with-deps`).
+5.  **Run Cucumber BDD tests** (`npm run test:bdd`).
+6.  **Generate Cucumber HTML report** (`npm run report:bdd`).
+7.  **Upload the HTML report as an artifact** for easy access and review (available for 5 days).
+
+The workflow configuration can be found at `/.github/workflows/cucumber-ci.yml`.
 
 ## 📚 Documentation
 
-**Comprehensive guide**: See [docs/USER_GUIDE.md](./docs/USER_GUIDE.md)
+- **[BDD Framework Guide](./features/README.md)** - Complete guide for writing BDD scenarios
+- **[Framework Summary](./FRAMEWORK_SUMMARY.md)** - Framework overview
 
-The guide covers:
-- Architecture principles
-- Self-healing mechanism (step-by-step)
-- Prompt-based automation
-- LLM orchestration
-- AI governance
-- Usage examples
-- Extending the framework
+## ✨ Key Features
 
-## 🎓 Key Features
+### 1. **Page Object Model (POM)**
+- Modular, reusable page objects
+- Separation of concerns
+- Easy maintenance and updates
 
-### Self-Healing Locators
+### 2. **BDD with Cucumber**
+- Business-readable Gherkin scenarios
+- Clear stakeholder communication
+- Tag-based test execution
+- Modular step definitions
 
-When a selector fails, the framework:
-1. Captures DOM snapshot
-2. Sends context to AI
-3. Receives alternative selector + confidence
-4. Retries only if confidence > threshold
-5. Logs all actions for auditability
+### 3. **Modular & Reusable**
+- Common steps shared across features
+- Page objects reused across BDD tests
+- Easy to extend with new scenarios
 
-### AI Governance
+## 📝 Example: BDD Scenario
 
-- Cost limits per day
-- Request throttling
-- Confidence thresholds
-- Audit logging
-- Operation whitelisting
+```gherkin
+Feature: User Login
+  As a user
+  I want to login to SauceDemo
+  So that I can access the products page
 
-### Clean Architecture
-
-- **Intent-based actions**: `loginPage.login()` not `page.fill('#user-name')`
-- **Separation of concerns**: Each layer has single responsibility
-- **Vendor-agnostic**: Easy to switch AI providers
-
-## 📝 Test Examples
-
-```typescript
-// Login test
-test('should login successfully', async () => {
-  const loginPage = new LoginPage(page, healingLocator);
-  await loginPage.goto();
-  await loginPage.login('standard_user', 'secret_sauce');
-  
-  const productsPage = new ProductsPage(page, healingLocator);
-  expect(await productsPage.isDisplayed()).toBe(true);
-});
+  Scenario: Successful login with valid credentials
+    Given I am on the SauceDemo login page
+    When I login with username "standard_user" and password "secret_sauce"
+    Then I should be redirected to the products page
 ```
+
+## 🎯 Test Coverage
+
+- ✅ Login scenarios (valid, invalid, locked out)
+- ✅ Product viewing and management
+- ✅ Cart operations
+- ✅ Error handling
 
 ## 🔧 Configuration
 
-### Environment Variables
+- **Playwright**: `playwright.config.ts`
+- **Cucumber**: `cucumber.config.js`
+- **TypeScript**: `tsconfig.json`
 
-```env
-BASE_URL=https://www.saucedemo.com
-AI_ENABLED=true
-```
+## 📊 Reports
 
-### Playwright Config
-
-See `playwright.config.ts` for browser configuration and test settings.
-
-## 🏢 Enterprise Ready
-
-- ✅ Cost control and monitoring
-- ✅ Audit logging
-- ✅ Confidence thresholds
-- ✅ Feature flags
-- ✅ Structured logging
-- ✅ Error handling and fallbacks
-
-## 📖 Learn More
-
-- [User Guide](./docs/USER_GUIDE.md) - Comprehensive framework documentation
-- [Test Examples](./tests/) - See tests in action
-- [Page Objects](./pages/) - Intent-based page objects
-
-## 🎯 Design Philosophy
-
-**AI is a tool, not a replacement.**
-
-- Traditional Playwright is the **default and primary** approach
-- AI is invoked **only when needed** (e.g., locator healing)
-- Framework remains **deterministic by default**
-- All AI operations are **governed, logged, and auditable**
-
----
-
-**This framework demonstrates production-ready AI integration in QA automation.**
+- Playwright HTML reports: `npm run report`
+- Cucumber HTML reports: `npm run report:bdd`

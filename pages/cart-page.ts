@@ -3,10 +3,7 @@
  * SauceDemo shopping cart page
  */
 
-import { Page } from 'playwright';
-import { BasePage } from './base-page';
-import { SelfHealingLocator } from '../healing/self-healing-locator';
-import { Logger } from '../utils/logger';
+import { Page } from '@playwright/test';import { BasePage } from './base-page';
 
 export class CartPage extends BasePage {
   private readonly pageTitle = '.title';
@@ -16,17 +13,16 @@ export class CartPage extends BasePage {
   private readonly removeButton = (productName: string) => 
     `button[data-test="remove-${productName.toLowerCase().replace(/\s+/g, '-')}"]`;
 
-  constructor(page: Page, healingLocator: SelfHealingLocator, logger?: Logger) {
-    super(page, healingLocator, logger);
+  constructor(page: Page) {
+    super(page);
   }
 
   /**
-   * Intent: Verify user is on cart page
+   * Verify user is on cart page
    */
   async isDisplayed(): Promise<boolean> {
     try {
-      const locator = await this.getLocator(this.pageTitle, 'verify cart page');
-      const text = await locator.textContent();
+      const text = await this.getLocator(this.pageTitle).textContent();
       return text?.includes('Your Cart') || false;
     } catch {
       return false;
@@ -34,35 +30,30 @@ export class CartPage extends BasePage {
   }
 
   /**
-   * Intent: Proceed to checkout
+   * Proceed to checkout
    */
   async proceedToCheckout(): Promise<void> {
-    const locator = await this.getLocator(this.checkoutButton, 'proceed to checkout');
-    await locator.click();
+    await this.getLocator(this.checkoutButton).click();
   }
 
   /**
-   * Intent: Get number of items in cart
+   * Get number of items in cart
    */
   async getItemCount(): Promise<number> {
-    // Wait for at least one cart item to be visible before counting
     try {
       const initialLocator = this.page.locator(this.cartItem);
       await initialLocator.first().waitFor({ state: 'visible', timeout: 5000 });
     } catch (error) {
-      this.logger.warn(`No cart items found or visible: ${error}`);
       return 0;
     }
-    const locator = await this.getLocator(this.cartItem, 'count cart items');
-    return await locator.count();
+    return await this.getLocator(this.cartItem).count();
   }
 
   /**
-   * Intent: Remove item from cart
+   * Remove item from cart
    */
   async removeItem(productName: string): Promise<void> {
     const selector = this.removeButton(productName);
-    const locator = await this.getLocator(selector, `remove ${productName} from cart`);
-    await locator.click();
+    await this.getLocator(selector).click();
   }
 }

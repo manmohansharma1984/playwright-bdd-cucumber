@@ -3,20 +3,13 @@
  * Provides common functionality for all page objects
  */
 
-import { Page, Locator } from 'playwright';
-import { SelfHealingLocator } from '../healing/self-healing-locator';
-import { Logger } from '../utils/logger';
-
+import { Page, Locator } from '@playwright/test';
 export class BasePage {
   protected page: Page;
-  protected healingLocator: SelfHealingLocator;
-  protected logger: Logger;
   protected baseURL: string;
 
-  constructor(page: Page, healingLocator: SelfHealingLocator, logger?: Logger) {
+  constructor(page: Page) {
     this.page = page;
-    this.healingLocator = healingLocator;
-    this.logger = logger || new Logger();
     this.baseURL = process.env.BASE_URL || 'https://www.saucedemo.com';
   }
 
@@ -26,26 +19,20 @@ export class BasePage {
   async navigate(path: string = ''): Promise<void> {
     const url = `${this.baseURL}${path}`;
     await this.page.goto(url, { waitUntil: 'networkidle' });
-    this.logger.info(`Navigated to: ${url}`);
   }
 
   /**
-   * Get locator with self-healing capability
+   * Get locator for a given selector
    */
-  protected async getLocator(selector: string, intent: string = 'interact'): Promise<Locator> {
-    try {
-      return await this.healingLocator.getLocator(this.page, selector, intent);
-    } catch (error) {
-      this.logger.error(`Failed to get locator: ${selector}`, { error });
-      throw error;
-    }
+  protected getLocator(selector: string): Locator {
+    return this.page.locator(selector);
   }
 
   /**
    * Wait for element to be visible
    */
   protected async waitForVisible(selector: string, timeout: number = 10000): Promise<void> {
-    const locator = await this.getLocator(selector);
+    const locator = this.page.locator(selector);
     await locator.waitFor({ state: 'visible', timeout });
   }
 
