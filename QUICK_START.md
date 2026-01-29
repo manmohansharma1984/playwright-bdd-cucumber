@@ -1,154 +1,94 @@
 # Quick Start Guide
 
-Get up and running with the AI-Powered Test Automation Framework in 5 minutes.
+Get up and running with the AI-Powered Playwright Test Automation Framework, focusing on LLM-powered self-healing for login tests.
 
 ## 🚀 **Setup (2 minutes)**
 
-### 1. Install Dependencies
+### 1. Clone the Repository (if you haven't already)
+```bash
+git clone https://github.com/manmohansharma1984/LLM-implimentation.git
+cd LLM-implimentation
+```
+
+### 2. Install Dependencies
 ```bash
 npm install
 npx playwright install
 ```
-
-### 2. Configure Environment
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and add your API keys:
-```env
-OPENAI_API_KEY=sk-your-key-here
-# Optional: Add Azure OpenAI if you have it
-AZURE_OPENAI_API_KEY=your-azure-key
-```
+(This will install Playwright's default browsers, typically Chromium, Firefox, and WebKit. Chromium is used for the example tests.)
 
 ---
 
-## 🧪 **Run Examples (3 minutes)**
+## 🧪 **Run Login Tests (3 minutes)**
 
-### **1. Run Playwright Tests with AI**
+The `tests/login.spec.ts` file contains the AI-powered login test scenarios. The `SelfHealingLocator` is integrated to automatically handle potential selector changes using a mock LLM client.
+
+### **1. Run All Login Tests**
 ```bash
 npm test
 ```
+This command runs all the tests defined in `tests/login.spec.ts` in headless mode.
 
-This runs the AI-powered Playwright tests in `tests/playwright/ai-e2e-example.spec.ts`
+### **2. Run Tests in Debug Mode (Recommended for Observing AI)**
+To actively observe the self-healing process and the LLM orchestration logs, run tests in debug mode. This will open the Playwright UI Inspector.
 
-### **2. Run Selenium Tests**
 ```bash
-npm run test:selenium
+PWDEBUG=1 npx playwright test --project=chromium tests/login.spec.ts
 ```
 
-### **3. Generate Tests with AI**
-```bash
-npm run test:generate
-```
+**How to Observe AI in Debug Mode:**
+*   When the Playwright UI Inspector opens, use the "Step Over" button to advance through the test.
+*   Keep an eye on your terminal. When a locator is intentionally broken (as currently configured in `pages/login-page.ts`), you will see `[WARN]` messages indicating a selector failure and `[DEBUG]` messages from `healing/self-healing-locator.ts` and `ai/orchestrator.ts` showing:
+    *   The prompt being sent to the mock LLM.
+    *   The mock LLM's response (suggested new selector and confidence score).
+    *   The outcome of the healing attempt.
 
-This uses the AI test generator to create tests from `config/test-generation.yaml`
-
-### **4. View Test Reports**
+### **3. View Test Reports**
 ```bash
 npm run report
 ```
+This command will open an HTML report of your test runs in your browser.
 
 ---
 
 ## 📖 **Key Files to Review**
 
 ### **For Architecture Understanding:**
-1. `src/framework/base-framework.ts` - Base framework interface
-2. `src/adapters/playwright-adapter.ts` - Playwright implementation
-3. `src/adapters/selenium-adapter.ts` - Selenium implementation
+1.  `core/playwright-base.ts` - Core Playwright browser and context management.
+2.  `pages/base-page.ts` - Base Page Object with integrated `SelfHealingLocator`.
+3.  `pages/login-page.ts` - Demonstrates how page objects use the self-healing mechanism.
 
-### **For AI Features:**
-1. `src/ai/llm-orchestrator.ts` - LLM integration
-2. `src/ai/self-healing.ts` - Self-healing mechanism
-3. `src/ai/test-generator.ts` - Test generation
+### **For AI Features (Self-Healing & Orchestration):**
+1.  `healing/self-healing-locator.ts` - The heart of the AI-powered self-healing logic.
+2.  `ai/orchestrator.ts` - Manages all AI calls, including prompting the LLM and governance.
+3.  `ai/llm-client.ts` - Defines the abstract LLM interface and contains the `MockLLMClient` implementation.
+4.  `ai/prompt-templates.ts` - Stores structured prompts for LLM interactions.
+5.  `governance/ai-governance.ts` - Manages AI usage policies (e.g., confidence thresholds, logging).
 
-### **For Enterprise Features:**
-1. `src/data/test-data-manager.ts` - Test data management
-2. `src/governance/ai-governance.ts` - AI governance
-3. `pipelines/github-actions.yml` - CI/CD pipeline
+### **For Example Test Scenarios:**
+1.  `tests/login.spec.ts` - The primary test file demonstrating AI-powered login scenarios.
 
-### **For Examples:**
-1. `tests/playwright/ai-e2e-example.spec.ts` - Playwright examples
-2. `tests/selenium/ai-selenium-example.spec.ts` - Selenium examples
+### **For Interview Preparation:**
+1.  `INTERVIEW_EXPLANATION.md` - Step-by-step explanation for interviews.
+2.  `JD_SHOWCASE.md` - Maps framework features to Job Description requirements.
+3.  `FRAMEWORK_SUMMARY.md` - Overview of the framework's capabilities.
+4.  `AI_INTEGRATION_README.md` - Detailed guide on the AI integration.
 
 ---
 
 ## 🎯 **Interview Preparation Checklist**
 
-- [ ] Read `README.md` - Understand overall framework
-- [ ] Review `JD_SHOWCASE.md` - Map requirements to code
-- [ ] Study `INTERVIEW_EXPLANATION.md` - Code walkthrough
-- [ ] Run example tests - See it in action
-- [ ] Practice explaining architecture - Use talking points
-- [ ] Review AI features - Understand LLM integration
-- [ ] Check CI/CD pipeline - Understand execution flow
-
----
-
-## 💡 **Quick Code Examples**
-
-### **Generate Test with AI:**
-```typescript
-import { IntelligentTestGenerator } from './src/ai/test-generator';
-
-const generator = new IntelligentTestGenerator();
-await generator.generateAndSave({
-  feature: 'User Login',
-  description: 'Test login flow',
-  tool: 'playwright',
-  testType: 'e2e',
-  scenarios: ['User enters credentials', 'User clicks login']
-}, './tests/generated');
-```
-
-### **Use Self-Healing:**
-```typescript
-import { SelfHealingPage } from './src/ai/self-healing';
-
-const selfHealingPage = new SelfHealingPage(page);
-await selfHealingPage.click('#broken-selector'); // Auto-heals!
-```
-
-### **Use LLM Orchestrator:**
-```typescript
-import { LLMFactory } from './src/ai/llm-orchestrator';
-
-const llm = LLMFactory.createOpenAI();
-const response = await llm.generate('Generate test data');
-```
-
-### **Manage Test Data:**
-```typescript
-import { TestDataManager } from './src/data/test-data-manager';
-
-const dataManager = new TestDataManager();
-const userData = dataManager.generateUserData();
-```
-
----
-
-## 🎓 **Interview Talking Points**
-
-### **Architecture:**
-> "I designed a multi-tool framework using the Adapter pattern. The base interface allows the same test logic to run across Playwright, Selenium, and other tools."
-
-### **AI Integration:**
-> "I built a unified LLM orchestrator supporting OpenAI, Azure OpenAI, and LangChain. The self-healing system uses multiple strategies including AI-powered element location."
-
-### **Enterprise Features:**
-> "I implemented AI governance with cost control, usage tracking, and audit logging. The test data manager handles static and dynamic data with masking capabilities."
+-   [ ] Read `FRAMEWORK_SUMMARY.md` - Understand overall framework design.
+-   [ ] Review `JD_SHOWCASE.md` - Map framework features to job requirements.
+-   [ ] Study `INTERVIEW_EXPLANATION.md` - Prepare for code walkthroughs and explanations.
+-   [ ] **Run tests in debug mode** (`PWDEBUG=1...`) - Practice demonstrating AI self-healing and observing logs.
+-   [ ] Understand the core components (`SelfHealingLocator`, `AIOrchestrator`, `LLMClient`).
+-   [ ] Be ready to explain the benefits of AI self-healing for flakiness reduction.
 
 ---
 
 ## ✅ **You're Ready!**
 
-This framework demonstrates:
-- ✅ Production-ready code
-- ✅ Enterprise architecture
-- ✅ AI/GenAI expertise
-- ✅ Multi-tool support
-- ✅ Complete documentation
+This framework is designed to quickly showcase your expertise in AI-powered test automation with Playwright.
 
 **Good luck with your interview!** 🚀
